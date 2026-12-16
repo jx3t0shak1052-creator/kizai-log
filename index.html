@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#ffffff;--ink:#10211f;--sub:#5b6d6a;--pan:#eaf3f1;--grn:#0e5a54;--on:#ffffff;--acc:#f26b1d;--line:#dbe5e3}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 input,select,textarea{font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);width:100%}
@@ -78,6 +78,12 @@ summary{cursor:pointer;font-weight:700;color:var(--grn);min-height:36px;display:
 
 <div class="card">
 <h2>1. 会社名・担当者</h2>
+<select id="who" aria-label="会社名・担当者を選ぶ" style="margin-bottom:8px;font-weight:700">
+<option value="">選んでください</option>
+<option value="協和医科器械|日渡">協和医科器械　日渡</option>
+<option value="八神製作所|柴原">八神製作所　柴原</option>
+<option value="other">その他（下に入力）</option>
+</select>
 <div class="row"><input id="co" placeholder="会社名（必須）" aria-label="会社名" autocomplete="organization"><input id="pe" placeholder="担当者名" aria-label="担当者名"></div>
 <p class="note">先生の手術器材ログで、どこから届いた品目かを見分けるのに使います。</p>
 </div>
@@ -86,7 +92,11 @@ summary{cursor:pointer;font-weight:700;color:var(--grn);min-height:36px;display:
 <h2>2. 品目を登録する</h2>
 <p class="note" style="margin:0 0 4px">登録のしかたを3つから選べます。押すと開きます。</p>
 <details class="way" id="w1" open><summary><span class="wt">1つずつ入力する</span><span class="ws">品名・品番・写真を手で入れる</span></summary><div class="wb">
-<div class="row"><input id="n-maker" placeholder="メーカー" aria-label="メーカー"><input id="n-name" placeholder="品名（必須）" aria-label="品名"></div>
+<div class="row"><div><label class="f" for="n-reg" style="margin-top:4px">部位（大項目）</label><select id="n-reg" style="font-weight:700"></select></div><div><label class="f" for="n-grp" style="margin-top:4px">分類</label><select id="n-grp" style="font-weight:700"><option>インプラント</option><option>器械</option></select></div></div>
+<div class="row" id="own-row" style="margin-top:8px"><div><label class="f" for="n-own">区分</label><select id="n-own"><option value="">わからない・未定</option><option>院内常備</option><option>レンタル</option></select></div><div id="fee-wrap" hidden><label class="f" for="n-fee">レンタル費用（1回あたり・円）</label><input id="n-fee" type="number" inputmode="numeric" min="0" step="100" placeholder="例：15000"></div></div>
+<div id="price-row" style="margin-top:8px"><label class="f" for="n-price">単価（1個あたり・円）</label><input id="n-price" type="number" inputmode="numeric" min="0" step="10" placeholder="例：38000"></div>
+<div style="height:8px"></div>
+<div class="row"><select id="n-mk" aria-label="メーカー"></select><input id="n-maker" placeholder="メーカー名を入力" aria-label="メーカー名" hidden><input id="n-name" placeholder="品名（必須）" aria-label="品名"></div>
 <div class="row" style="margin-top:8px"><input id="n-spec" placeholder="規格（例：4.75mm、45° UP）" aria-label="規格"><input id="n-cat" placeholder="品番・カタログ番号" aria-label="品番"></div>
 <div class="row" style="margin-top:8px"><select id="n-kind" aria-label="種類"></select><input id="n-note" placeholder="備考（任意）" aria-label="備考"></div>
 <div class="pics">
@@ -103,6 +113,7 @@ summary{cursor:pointer;font-weight:700;color:var(--grn);min-height:36px;display:
 <input hidden id="imp-file" type="file" accept="application/pdf,image/*" multiple style="font-size:14px;margin-top:8px">
 <div class="row" style="margin-top:8px" hidden><button id="b-imp" class="pri">Claudeで読み取る</button><button id="b-imp-stop" hidden>中止</button></div>
 <div id="ext"><h3 class="sub">AIアプリで読み取る手順</h3>
+<p class="note" style="margin-top:0">取り込んだ品目の部位は、「1つずつ入力する」で選んでいる部位になります。</p>
 <ol class="note" style="padding-left:1.3em">
 <li>「指示文をコピー」を押す</li>
 <li>お使いのAIアプリにカタログと指示文を渡す</li>
@@ -118,6 +129,7 @@ summary{cursor:pointer;font-weight:700;color:var(--grn);min-height:36px;display:
 <details class="way" id="w3"><summary><span class="wt">カタログをファイルのまま送る</span><span class="ws">PDFや写真をそのままLINEで先生に送る。品目の読み取りは先生側で行います</span></summary><div class="wb">
 <p class="note" style="margin-top:0">上の「1. 会社名・担当者」を入れてから、カタログのPDFか、ページを撮った写真を選んでください（複数可）。</p>
 <input id="cat-file" type="file" accept="application/pdf,image/*" multiple style="font-size:14px;margin-top:6px">
+<select id="cat-reg" aria-label="部位（大項目）" style="margin-top:8px"></select>
 <input id="cat-note" placeholder="メモ（対象の製品やページなど・任意）" aria-label="メモ" style="margin-top:8px">
 <button id="b-cat" class="pri" style="width:100%;margin-top:8px">カタログをLINEで送る</button>
 <p class="note">共有メニューが開いたらLINEを選んでください。開かないときは、LINEのトークからファイルを直接送ってください。</p>
@@ -148,7 +160,10 @@ summary{cursor:pointer;font-weight:700;color:var(--grn);min-height:36px;display:
 
 <script>
 {
-const KINDS=['アンカー','カニューラ','ドリル・器械','スーチャーパッサー','鏡視下器械','縫合糸','シェーバー・RF','ディスポ','その他'];
+const REGIONS=['肩関節鏡','脊椎（頚椎）','脊椎（胸椎・腰椎）','鎖骨','肘関節','手関節','指関節','大腿骨','膝関節','脛骨・腓骨','足関節','足部','足趾','その他'];
+const MAKERS_DEFAULT=[['アースレックス','Arthrex'],['アキュームド','Acumed'],['オリンパステルモバイオマテリアル','Olympus Terumo Biomaterials'],['京セラ','Kyocera Medical'],['グローバスメディカル','Globus Medical（NuVasive）'],['コンメッド','CONMED'],['ジンマーバイオメット','Zimmer Biomet'],['ストライカー','Stryker'],['スミス・アンド・ネフュー','Smith+Nephew'],['帝人ナカシマメディカル','Teijin Nakashima Medical'],['デピュージャパン','DePuy Japan'],['デピューシンセス','DePuy Synthes'],['デピュー マイテック','DePuy Mitek'],['日本エム・ディ・エム','Japan MDM'],['日本メドトロニック','Medtronic'],['HOYA Technosurgical','HOYA Technosurgical'],['マイクロポート','MicroPort Orthopedics'],['ミズホ','Mizuho'],['メイラ','Meira'],['メダクタ','Medacta'],['メダルティス','Medartis']];
+const KINDS=['アンカー','スクリュー','プレート','髄内釘','ワイヤー・ピン','ロッド・ケージ','人工関節','人工骨・骨補填材','縫合糸','カニューラ','ドリル・器械','スーチャーパッサー','鏡視下器械','シェーバー・RF','ディスポ','その他'];
+const IMPL_KINDS=['アンカー','スクリュー','プレート','髄内釘','ワイヤー・ピン','ロッド・ケージ','人工関節','人工骨・骨補填材','縫合糸'];
 const KEY='kizai-dealer-v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -160,35 +175,47 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){toast(
 let edit=null,np=['',''],cands=[],ctl=null;
 
 $('n-kind').innerHTML=KINDS.map(k=>`<option>${k}</option>`).join('');
+$('n-reg').innerHTML=REGIONS.map(k=>`<option>${k}</option>`).join('');
+function setMk(v){const s=$('n-mk');if(!v){s.value='';$('n-maker').hidden=true;return}if([...s.options].some(o=>o.value===v)){s.value=v;$('n-maker').hidden=true}else{s.value='__other';$('n-maker').hidden=false}}
+$('n-mk').innerHTML='<option value="">メーカーを選ぶ</option>'+MAKERS_DEFAULT.map(([j,e])=>`<option value="${esc(j)}">${esc(e&&e!==j?j+'（'+e+'）':j)}</option>`).join('')+'<option value="__other">その他（手で入力）</option>';
+$('n-mk').addEventListener('change',e=>{const v=e.target.value;if(v==='__other'){$('n-maker').hidden=false;if(MAKERS_DEFAULT.some(m=>m[0]===$('n-maker').value))$('n-maker').value='';$('n-maker').focus()}else{$('n-maker').hidden=true;$('n-maker').value=v}});
+function syncOwn(){const k=$('n-grp').value==='器械';$('own-row').hidden=!k;$('price-row').hidden=k;$('fee-wrap').hidden=!(k&&$('n-own').value==='レンタル')}
+$('n-kind').addEventListener('change',e=>{$('n-grp').value=IMPL_KINDS.includes(e.target.value)?'インプラント':'器械';syncOwn()});
+$('n-grp').addEventListener('change',syncOwn);$('n-own').addEventListener('change',syncOwn);
+$('n-grp').value='器械';syncOwn();
+$('cat-reg').innerHTML='<option value="">部位（大項目）を選ぶ・任意</option>'+REGIONS.map(k=>`<option>${k}</option>`).join('');
 $('co').value=st.co;$('pe').value=st.pe;
-$('co').oninput=e=>{st.co=e.target.value;save()};$('pe').oninput=e=>{st.pe=e.target.value;save()};
+$('co').oninput=e=>{st.co=e.target.value;save();syncWho()};$('pe').oninput=e=>{st.pe=e.target.value;save();syncWho()};
+function syncWho(){const v=st.co.trim()+'|'+st.pe.trim();const w=$('who');const hit=[...w.options].some(o=>o.value===v);w.value=hit?v:(st.co.trim()||st.pe.trim()?'other':'')}
+$('who').onchange=e=>{const v=e.target.value;if(v&&v!=='other'){const [c,p]=v.split('|');st.co=c;st.pe=p}else if(v==='other'){st.co='';st.pe='';$('co').focus()}$('co').value=st.co;$('pe').value=st.pe;save()};
+syncWho();
 
 function resize(src,max){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.8))};im.onerror=rej;im.src=src})}
 function showPv(){[0,1].forEach(i=>{const p=$('pv'+i);p.hidden=!np[i];p.src=np[i]||''})}
 [0,1].forEach(i=>{$('n-p'+i).onchange=async e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);try{np[i]=await resize(u,480)}catch(err){toast('写真を読み込めませんでした')}URL.revokeObjectURL(u);showPv()}});
 
-function clearForm(){['n-maker','n-name','n-spec','n-cat','n-note'].forEach(k=>$(k).value='');$('n-kind').value='その他';$('n-p0').value='';$('n-p1').value='';np=['',''];showPv();edit=null;$('b-add').textContent='一覧に追加';$('b-cancel').hidden=true}
+function clearForm(){['n-name','n-spec','n-cat','n-note','n-price','n-fee'].forEach(k=>$(k).value='');$('n-kind').value='その他';$('n-p0').value='';$('n-p1').value='';np=['',''];showPv();edit=null;$('b-add').textContent='一覧に追加';$('b-cancel').hidden=true}
 const photosOf=x=>(x.photos||[]).filter(Boolean);
 function render(){
   $('cnt').textContent=st.items.length;
   $('list').innerHTML=st.items.length?st.items.map((x,i)=>{const p=photosOf(x);return `<div class="it"><div class="th">${p.length?p.map(u=>`<img src="${u}" alt="">`).join(''):'<div class="none">写真<br>なし</div>'}</div>
-<div><div class="nm">${esc(x.name)}</div><div class="mt">${esc([x.maker,x.spec].filter(Boolean).join(' ・ '))}</div><div class="mt">${esc([x.cat,x.kind].filter(Boolean).join(' ・ '))}</div>${x.note?`<div class="mt">備考：${esc(x.note)}</div>`:''}
+<div><div class="nm">${esc(x.name)}</div><div class="mt">${esc([x.maker,x.spec].filter(Boolean).join(' ・ '))}</div><div class="mt">${esc([x.region,x.group,x.cat,x.kind].filter(Boolean).join(' ・ '))}</div>${x.price&&x.group==='インプラント'?`<div class="mt">単価 ¥${Number(x.price).toLocaleString('ja-JP')}</div>`:''}${x.own?`<div class="mt">${esc(x.own)}${x.own==='レンタル'&&x.fee?' ・ ¥'+Number(x.fee).toLocaleString('ja-JP'):''}</div>`:''}${x.note?`<div class="mt">備考：${esc(x.note)}</div>`:''}
 <div class="acts"><button data-ed="${i}">編集</button><button class="danger" data-rm="${i}">削除</button></div></div></div>`}).join(''):'<p class="note">まだ品目がありません。上のフォームから登録してください。</p>';
 }
 $('b-add').onclick=()=>{
   const name=$('n-name').value.trim();if(!name){toast('品名を入力してください');return}
-  const x={maker:$('n-maker').value.trim(),name,spec:$('n-spec').value.trim(),cat:$('n-cat').value.trim(),kind:$('n-kind').value,note:$('n-note').value.trim(),photos:np.slice()};
+  const x={maker:$('n-maker').value.trim(),name,spec:$('n-spec').value.trim(),cat:$('n-cat').value.trim(),kind:$('n-kind').value,region:$('n-reg').value,group:$('n-grp').value,own:$('n-grp').value==='器械'?$('n-own').value:'',fee:$('n-grp').value==='器械'&&$('n-own').value==='レンタル'?Math.max(0,Math.round(Number($('n-fee').value)||0)):0,price:$('n-grp').value==='インプラント'?Math.max(0,Math.round(Number($('n-price').value)||0)):0,note:$('n-note').value.trim(),photos:np.slice()};
   if(edit!==null){st.items[edit]=x;toast('更新しました')}else{st.items.push(x);toast('一覧に追加しました')}
   save();clearForm();render();
 };
 $('b-cancel').onclick=clearForm;
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.ed){const i=+b.dataset.ed,x=st.items[i];edit=i;$('n-maker').value=x.maker;$('n-name').value=x.name;$('n-spec').value=x.spec;$('n-cat').value=x.cat;$('n-kind').value=KINDS.includes(x.kind)?x.kind:'その他';$('n-note').value=x.note||'';np=[(x.photos||[])[0]||'',(x.photos||[])[1]||''];showPv();$('b-add').textContent='この内容で更新';$('b-cancel').hidden=false;$('n-name').scrollIntoView({block:'center'});return}
+  if(b.dataset.ed){const i=+b.dataset.ed,x=st.items[i];edit=i;$('n-maker').value=x.maker;setMk(x.maker);$('n-name').value=x.name;$('n-spec').value=x.spec;$('n-cat').value=x.cat;$('n-kind').value=KINDS.includes(x.kind)?x.kind:'その他';$('n-reg').value=REGIONS.includes(x.region)?x.region:'その他';$('n-grp').value=x.group==='インプラント'?'インプラント':'器械';$('n-own').value=x.own||'';$('n-fee').value=x.fee||'';$('n-price').value=x.price||'';syncOwn();$('n-note').value=x.note||'';np=[(x.photos||[])[0]||'',(x.photos||[])[1]||''];showPv();$('b-add').textContent='この内容で更新';$('b-cancel').hidden=false;$('n-name').scrollIntoView({block:'center'});return}
   if(b.dataset.rm){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='もう一度押すと削除';return}st.items.splice(+b.dataset.rm,1);if(edit!==null)clearForm();save();render();toast('削除しました')}
 };
 
 /* 書き出し */
-function payload(withPics){return {format:'kizai-log-items',version:1,from:{company:st.co.trim(),person:st.pe.trim()},created:new Date().toISOString(),items:st.items.map(x=>({maker:x.maker,name:x.name,spec:x.spec,cat:x.cat,kind:x.kind,note:x.note||'',photos:withPics?photosOf(x):[]}))}}
+function payload(withPics){return {format:'kizai-log-items',version:1,from:{company:st.co.trim(),person:st.pe.trim()},created:new Date().toISOString(),items:st.items.map(x=>({maker:x.maker,name:x.name,spec:x.spec,cat:x.cat,kind:x.kind,region:x.region||'',group:x.group||'',own:x.own||'',fee:x.fee||0,price:x.price||0,note:x.note||'',photos:withPics?photosOf(x):[]}))}}
 const dlP=(window.claude&&claude.use)?claude.use('downloads').catch(()=>null):Promise.resolve(null);
 function ready(){if(!st.items.length){toast('品目を登録してください');return false}if(!st.co.trim()){toast('会社名を入力してください');$('co').focus();return false}return true}
 function fallback(t){$('out').value=t;$('fb').hidden=false;$('fb').scrollIntoView({block:'center'})}
@@ -270,7 +297,7 @@ function renderCands(){
 $('cands').addEventListener('input',e=>{const r=e.target.closest('[data-i]');const k=e.target.dataset.k;if(!r||!k)return;const c=cands[r.dataset.i];c[k]=k==='on'?e.target.checked:e.target.value});
 $('cands').addEventListener('click',e=>{const b=e.target.closest('[data-nophoto]');if(!b)return;cands[b.dataset.nophoto].photo='';renderCands()});
 $('b-cand').onclick=()=>{const add=cands.filter(c=>c.on&&c.name.trim());if(!add.length){toast('追加する候補にチェックを入れてください');return}
-  add.forEach(c=>st.items.push({maker:c.maker.trim(),name:c.name.trim(),spec:c.spec.trim(),cat:c.cat.trim(),kind:c.kind,note:'',photos:c.photo?['',c.photo]:[]}));
+  add.forEach(c=>st.items.push({maker:c.maker.trim(),name:c.name.trim(),spec:c.spec.trim(),cat:c.cat.trim(),kind:c.kind,region:$('n-reg').value,group:IMPL_KINDS.includes(c.kind)?'インプラント':'器械',note:'',photos:c.photo?['',c.photo]:[]}));
   cands=cands.filter(c=>!(c.on&&c.name.trim()));save();render();renderCands();impSt(`${add.length}件を一覧に追加しました。`);toast(`${add.length}件追加しました`)};
 $('b-imp').onclick=async()=>{
   const smp=await smpP;if(!smp){impSt('この画面ではClaudeでの読み取りを使えません。下の「ほかのAIで読み取る」を使ってください。');$('ext').open=true;return}
@@ -324,7 +351,7 @@ document.querySelectorAll('.way').forEach(d=>d.addEventListener('toggle',()=>{if
 $('b-cat').onclick=async e=>{
   const fs=[...$('cat-file').files];if(!fs.length){toast('カタログのファイルを選んでください');return}
   if(!st.co.trim()){toast('会社名を入力してください');$('co').focus();return}
-  const text=`【手術器材ログ カタログ送付】${st.co.trim()} ${st.pe.trim()}`.trim()+($('cat-note').value.trim()?`\n${$('cat-note').value.trim()}`:'');
+  const text=`【手術器材ログ カタログ送付】${st.co.trim()} ${st.pe.trim()}`.trim()+($('cat-reg').value?`\n部位：${$('cat-reg').value}`:'')+($('cat-note').value.trim()?`\n${$('cat-note').value.trim()}`:'');
   const b=e.currentTarget;b.disabled=true;
   try{
     if(navigator.canShare&&navigator.share&&navigator.canShare({files:fs})){try{await navigator.share({files:fs,text,title:'カタログ'});toast('送りました');return}catch(err){if(err&&err.name==='AbortError'){toast('送るのをやめました');return}}}
