@@ -65,16 +65,17 @@ summary{cursor:pointer;font-weight:700;color:var(--grn);min-height:36px;display:
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 #toast.show{opacity:1}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.mailb{background:#2563EB;color:#fff;border-color:#2563EB;font-weight:700}
 </style>
 </head>
 <body>
 <header><div class="wrap">
 <h1>手術器材ログ 品目登録</h1>
-<p class="lead">業者さん用のページです。器具・インプラントの品目を写真つきで登録して、LINEで先生に送ってください。アカウント登録は不要です。</p>
+<p class="lead">業者さん用のページです。器具・インプラントの品目を写真つきで登録して、LINEで先生に送ってください（メールでも送れます）。アカウント登録は不要です。</p>
 </div></header>
 <main class="wrap">
 <div class="card" style="margin-top:14px"><a href="kizai-ichiran.html" style="color:var(--grn);font-weight:700">登録済みの品目一覧・先生の仕様を見る →</a></div>
-<div class="warn">このページに入力した内容は、この端末のブラウザの中にだけ残り、どこにも送信されません（LINEで送ったときだけ先生に届きます）。患者さんの情報は入力しないでください。</div>
+<div class="warn">このページに入力した内容は、この端末のブラウザの中にだけ残り、どこにも送信されません（LINEやメールで送ったときだけ先生に届きます）。患者さんの情報は入力しないでください。</div>
 
 <div class="card">
 <h2>1. 会社名・担当者</h2>
@@ -91,15 +92,16 @@ summary{cursor:pointer;font-weight:700;color:var(--grn);min-height:36px;display:
 <div class="card">
 <h2>2. 送り方を選ぶ</h2>
 <p class="note" style="margin:0 0 4px">送り方は2つです。どちらか押して開いてください。</p>
-<details class="way" id="w3"><summary><span class="wt">A. カタログを送る</span><span class="ws">カタログのPDFや写真をそのままLINEで送る（いちばん手軽）</span></summary><div class="wb">
+<details class="way" id="w3"><summary><span class="wt">A. カタログを送る</span><span class="ws">カタログのPDFや写真をそのままLINE・メールで送る（いちばん手軽）</span></summary><div class="wb">
 <p class="note" style="margin-top:0">上の「1. 会社名・担当者」を入れてから、カタログのPDFか、ページを撮った写真を選んでください（複数可）。</p>
 <input id="cat-file" type="file" accept="application/pdf,image/*" multiple style="font-size:14px;margin-top:6px">
 <select id="cat-reg" aria-label="部位（大項目）" style="margin-top:8px"></select>
 <input id="cat-note" placeholder="メモ（対象の製品やページなど・任意）" aria-label="メモ" style="margin-top:8px">
 <button id="b-cat" class="pri" style="width:100%;margin-top:8px">カタログをLINEで送る</button>
-<p class="note">共有メニューが開いたらLINEを選んでください。開かないときは、LINEのトークからファイルを直接送ってください。</p>
+<button id="b-cat-m" class="mailb" style="width:100%;margin-top:6px">カタログをメールで送る</button>
+<p class="note">共有メニューが開いたら、LINEまたは「メール」を選んでください。開かないときは、LINEのトークやメールにファイルを直接添付して送ってください。</p>
 </div></details>
-<details class="way" id="w1"><summary><span class="wt">B. 品番などを入力して送る</span><span class="ws">品名・品番・写真を1つずつ入れて、下の「4」でLINEで送る</span></summary><div class="wb">
+<details class="way" id="w1"><summary><span class="wt">B. 品番などを入力して送る</span><span class="ws">品名・品番・写真を1つずつ入れて、下の「4」でLINE・メールで送る</span></summary><div class="wb">
 <div class="row"><div><label class="f" for="n-reg" style="margin-top:4px">部位（大項目）</label><select id="n-reg" style="font-weight:700"></select></div><div><label class="f" for="n-grp" style="margin-top:4px">分類</label><select id="n-grp" style="font-weight:700"><option>インプラント</option><option>器械</option></select></div></div>
 <div class="row" id="own-row" style="margin-top:8px"><div><label class="f" for="n-own">区分</label><select id="n-own"><option value="">わからない・未定</option><option>院内常備</option><option>レンタル</option></select></div><div id="fee-wrap" hidden><label class="f" for="n-fee">レンタル費用（1回あたり・円）</label><input id="n-fee" type="number" inputmode="numeric" min="0" step="100" placeholder="例：15000"></div></div>
 <div id="price-row" style="margin-top:8px"><label class="f" for="n-price">単価（1個あたり・円）</label><input id="n-price" type="number" inputmode="numeric" min="0" step="10" placeholder="例：38000"></div>
@@ -144,9 +146,10 @@ summary{cursor:pointer;font-weight:700;color:var(--grn);min-height:36px;display:
 </div>
 
 <div class="card">
-<h2>4. Bで入力した品目をLINEで送る</h2>
+<h2>4. Bで入力した品目をLINE・メールで送る</h2>
 <p class="note" style="margin-top:0">「LINEで送る」を押すと共有メニューが開くので、LINEを選んで先生に送ってください。写真つきのファイルが届き、先生のアプリにそのまま取り込めます。</p>
 <button id="b-exp" class="pri" style="width:100%;margin-top:8px">LINEで送る（写真つきファイル）</button>
+<button id="b-exp-m" class="mailb" style="width:100%;margin-top:6px">メールで送る（写真つきファイル）</button>
 <button id="b-txt" style="width:100%;margin-top:6px">写真なしで文字だけコピー</button>
 <p class="note">文字だけのときは、そのままLINEのトークに貼り付けて送れます。先生側で同じように取り込めます。</p>
 <div id="fb" hidden style="margin-top:10px">
@@ -164,7 +167,7 @@ summary{cursor:pointer;font-weight:700;color:var(--grn);min-height:36px;display:
 {
 const REGIONS=['共通器械（部位なし）','肩関節','肩関節鏡','脊椎（頚椎）','脊椎（胸椎・腰椎）','鎖骨','上腕骨','肘関節','手関節','指関節','大腿骨','膝関節','脛骨・腓骨','足関節','足部','足趾','その他'];
 const MAKERS_DEFAULT=[['アースレックス','Arthrex'],['アキュームド','Acumed'],['オリンパステルモバイオマテリアル','Olympus Terumo Biomaterials'],['京セラ','Kyocera Medical'],['グローバスメディカル','Globus Medical（NuVasive）'],['コンメッド','CONMED'],['ジンマーバイオメット','Zimmer Biomet'],['ストライカー','Stryker'],['スミス・アンド・ネフュー','Smith+Nephew'],['帝人ナカシマメディカル','Teijin Nakashima Medical'],['デピュージャパン','DePuy Japan'],['デピューシンセス','DePuy Synthes'],['デピュー マイテック','DePuy Mitek'],['日本エム・ディ・エム','Japan MDM'],['日本メドトロニック','Medtronic'],['HOYA Technosurgical','HOYA Technosurgical'],['マイクロポート','MicroPort Orthopedics'],['ミズホ','Mizuho'],['メイラ','Meira'],['メダクタ','Medacta'],['メダルティス','Medartis']];
-const REG_PARENT={'肩関節鏡':'肩関節'};
+const REG_PARENT={};
 const regOpt=k=>`<option value="${k}">${REG_PARENT[k]?'　└ '+k:k}</option>`;
 const parseSizes=t=>String(t||'').split(/\n|、|,|，/).map(v=>v.trim()).filter(Boolean).map(v=>{const k=v.search(/[=＝]/);return k<0?{s:v.slice(0,60),c:''}:{s:v.slice(0,k).trim().slice(0,60),c:v.slice(k+1).trim().slice(0,60)}}).filter(z=>z.s);
 const KINDS=['アンカー','スクリュー','プレート','髄内釘','ワイヤー・ピン','ロッド・ケージ','人工関節','人工骨・骨補填材','縫合糸','カニューラ','ドリル・器械','スーチャーパッサー','鏡視下器械','シェーバー・RF','ディスポ','その他'];
@@ -362,6 +365,32 @@ $('b-cat').onclick=async e=>{
     if(navigator.canShare&&navigator.share&&navigator.canShare({files:fs})){try{await navigator.share({files:fs,text,title:'カタログ'});toast('送りました');return}catch(err){if(err&&err.name==='AbortError'){toast('送るのをやめました');return}}}
     toast('この端末ではここから送れません。LINEのトークからファイルを直接送ってください');
   }finally{b.disabled=false}
+};
+
+/* メールで送る：共有メニューで「メール」を選ぶ（添付つき）。共有できない端末はファイルを保存してメール作成画面を開く */
+const DOC_MAIL='';
+async function mailSend(files,subject,body,b){
+  b.disabled=true;
+  try{
+    if(navigator.canShare&&navigator.share){try{if(navigator.canShare({files})){toast('共有メニューから「メール」を選んでください');await navigator.share({files,title:subject,text:body});toast('送りました');return}}catch(err){if(err&&err.name==='AbortError'){toast('送るのをやめました');return}}}
+    let saved=0;
+    for(const f of files){try{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);saved++}catch(err){}}
+    location.href='mailto:'+DOC_MAIL+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body+(saved?'\n\n（保存したファイルを添付してください）':''));
+    toast(saved?'ファイルを保存しました。開いたメールに添付して送ってください':'メールを開きました');
+  }finally{b.disabled=false}
+}
+$('b-exp-m').onclick=e=>{
+  if(!ready())return;const txt=JSON.stringify(payload(true));
+  const name=('器材登録 '+st.co.trim()+' '+today()).replace(/[^\p{L}\p{N} ._-]/gu,'')+'.json';
+  const subject=`【手術器材ログ 品目登録】${st.co.trim()} ${st.pe.trim()}`.trim();
+  mailSend([new File([txt],name,{type:'application/json'})],subject,subject+'\n品目 '+st.items.length+'件（添付ファイルを先生のアプリで取り込んでください）',e.currentTarget);
+};
+$('b-cat-m').onclick=e=>{
+  const fs=[...$('cat-file').files];if(!fs.length){toast('カタログのファイルを選んでください');return}
+  if(!st.co.trim()){toast('会社名を入力してください');$('co').focus();return}
+  const subject=`【手術器材ログ カタログ送付】${st.co.trim()} ${st.pe.trim()}`.trim();
+  const body=subject+($('cat-reg').value?`\n部位：${$('cat-reg').value}`:'')+($('cat-note').value.trim()?`\n${$('cat-note').value.trim()}`:'');
+  mailSend(fs,subject,body,e.currentTarget);
 };
 }
 </script>
