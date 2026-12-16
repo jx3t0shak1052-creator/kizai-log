@@ -50,7 +50,7 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:0 0 4px}
 .warn{background:#fff4ec;border:1px solid #f6c7a6;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:14px}
 summary{cursor:pointer;font-weight:700;color:var(--grn);min-height:36px;display:flex;align-items:center}
 .way{border:2px solid var(--line);border-left:8px solid var(--wc,var(--grn));border-radius:14px;background:#fff;margin-top:10px;overflow:hidden}
-#w1{--wc:#0e5a54}#ai{--wc:#f26b1d}#w3{--wc:#2e6f8e}
+#w3{--wc:#2e6f8e}#w1{--wc:#0e5a54}#ai{--wc:#8a6d3b}#ai .wt{font-size:16px}
 .way>summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:14px 14px;min-height:68px;align-items:center;background:#fff}
 .way>summary::-webkit-details-marker{display:none}
 .way>summary::after{content:"開く ＋";grid-row:1/3;grid-column:2;font-size:13px;font-weight:700;color:#fff;background:var(--wc);border-radius:999px;padding:6px 12px;white-space:nowrap}
@@ -89,9 +89,17 @@ summary{cursor:pointer;font-weight:700;color:var(--grn);min-height:36px;display:
 </div>
 
 <div class="card">
-<h2>2. 品目を登録する</h2>
-<p class="note" style="margin:0 0 4px">登録のしかたを3つから選べます。押すと開きます。</p>
-<details class="way" id="w1" open><summary><span class="wt">1つずつ入力する</span><span class="ws">品名・品番・写真を手で入れる</span></summary><div class="wb">
+<h2>2. 送り方を選ぶ</h2>
+<p class="note" style="margin:0 0 4px">送り方は2つです。どちらか押して開いてください。</p>
+<details class="way" id="w3"><summary><span class="wt">A. カタログを送る</span><span class="ws">カタログのPDFや写真をそのままLINEで送る（いちばん手軽）</span></summary><div class="wb">
+<p class="note" style="margin-top:0">上の「1. 会社名・担当者」を入れてから、カタログのPDFか、ページを撮った写真を選んでください（複数可）。</p>
+<input id="cat-file" type="file" accept="application/pdf,image/*" multiple style="font-size:14px;margin-top:6px">
+<select id="cat-reg" aria-label="部位（大項目）" style="margin-top:8px"></select>
+<input id="cat-note" placeholder="メモ（対象の製品やページなど・任意）" aria-label="メモ" style="margin-top:8px">
+<button id="b-cat" class="pri" style="width:100%;margin-top:8px">カタログをLINEで送る</button>
+<p class="note">共有メニューが開いたらLINEを選んでください。開かないときは、LINEのトークからファイルを直接送ってください。</p>
+</div></details>
+<details class="way" id="w1"><summary><span class="wt">B. 品番などを入力して送る</span><span class="ws">品名・品番・写真を1つずつ入れて、下の「4」でLINEで送る</span></summary><div class="wb">
 <div class="row"><div><label class="f" for="n-reg" style="margin-top:4px">部位（大項目）</label><select id="n-reg" style="font-weight:700"></select></div><div><label class="f" for="n-grp" style="margin-top:4px">分類</label><select id="n-grp" style="font-weight:700"><option>インプラント</option><option>器械</option></select></div></div>
 <div class="row" id="own-row" style="margin-top:8px"><div><label class="f" for="n-own">区分</label><select id="n-own"><option value="">わからない・未定</option><option>院内常備</option><option>レンタル</option></select></div><div id="fee-wrap" hidden><label class="f" for="n-fee">レンタル費用（1回あたり・円）</label><input id="n-fee" type="number" inputmode="numeric" min="0" step="100" placeholder="例：15000"></div></div>
 <div id="price-row" style="margin-top:8px"><label class="f" for="n-price">単価（1個あたり・円）</label><input id="n-price" type="number" inputmode="numeric" min="0" step="10" placeholder="例：38000"></div>
@@ -108,7 +116,7 @@ summary{cursor:pointer;font-weight:700;color:var(--grn);min-height:36px;display:
 <button id="b-cancel" style="width:100%;margin-top:6px" hidden>編集をやめる</button>
 
 </div></details>
-<details class="way" id="ai"><summary><span class="wt">カタログからまとめて登録</span><span class="ws">AIアプリ（ChatGPT・Geminiなど）で読み取って一覧に入れる</span></summary><div class="wb">
+<details class="way" id="ai"><summary><span class="wt">（Bの補助）AIアプリでまとめて入力</span><span class="ws">ChatGPT・Geminiなどでカタログを読み取って、Bの一覧に入れる</span></summary><div class="wb">
 <p class="note">お使いのAIアプリ（ChatGPT、Geminiなど）にカタログを読ませて、品番ごとの一覧をまとめて取り込めます。</p>
 <input hidden id="imp-file" type="file" accept="application/pdf,image/*" multiple style="font-size:14px;margin-top:8px">
 <div class="row" style="margin-top:8px" hidden><button id="b-imp" class="pri">Claudeで読み取る</button><button id="b-imp-stop" hidden>中止</button></div>
@@ -126,23 +134,16 @@ summary{cursor:pointer;font-weight:700;color:var(--grn);min-height:36px;display:
 <div id="cands"></div>
 <button id="b-cand" class="pri" style="width:100%;margin-top:8px" hidden>チェックした候補を一覧に追加</button>
 </div></details>
-<details class="way" id="w3"><summary><span class="wt">カタログをファイルのまま送る</span><span class="ws">PDFや写真をそのままLINEで先生に送る。品目の読み取りは先生側で行います</span></summary><div class="wb">
-<p class="note" style="margin-top:0">上の「1. 会社名・担当者」を入れてから、カタログのPDFか、ページを撮った写真を選んでください（複数可）。</p>
-<input id="cat-file" type="file" accept="application/pdf,image/*" multiple style="font-size:14px;margin-top:6px">
-<select id="cat-reg" aria-label="部位（大項目）" style="margin-top:8px"></select>
-<input id="cat-note" placeholder="メモ（対象の製品やページなど・任意）" aria-label="メモ" style="margin-top:8px">
-<button id="b-cat" class="pri" style="width:100%;margin-top:8px">カタログをLINEで送る</button>
-<p class="note">共有メニューが開いたらLINEを選んでください。開かないときは、LINEのトークからファイルを直接送ってください。</p>
-</div></details>
+
 </div>
 
 <div class="card">
-<h2>3. 登録した品目 <span class="big" id="cnt">0</span> 件</h2>
+<h2>3. Bで入力した品目 <span class="big" id="cnt">0</span> 件</h2>
 <div id="list"></div>
 </div>
 
 <div class="card">
-<h2>4. 先生に送る</h2>
+<h2>4. Bで入力した品目をLINEで送る</h2>
 <p class="note" style="margin-top:0">「LINEで送る」を押すと共有メニューが開くので、LINEを選んで先生に送ってください。写真つきのファイルが届き、先生のアプリにそのまま取り込めます。</p>
 <button id="b-exp" class="pri" style="width:100%;margin-top:8px">LINEで送る（写真つきファイル）</button>
 <button id="b-txt" style="width:100%;margin-top:6px">写真なしで文字だけコピー</button>
