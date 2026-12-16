@@ -105,7 +105,8 @@ summary{cursor:pointer;font-weight:700;color:var(--grn);min-height:36px;display:
 <div id="price-row" style="margin-top:8px"><label class="f" for="n-price">単価（1個あたり・円）</label><input id="n-price" type="number" inputmode="numeric" min="0" step="10" placeholder="例：38000"></div>
 <div style="height:8px"></div>
 <div class="row"><select id="n-mk" aria-label="メーカー"></select><input id="n-maker" placeholder="メーカー名を入力" aria-label="メーカー名" hidden><input id="n-name" placeholder="品名（必須）" aria-label="品名"></div>
-<div class="row" style="margin-top:8px"><input id="n-spec" placeholder="規格（例：4.75mm、45° UP）" aria-label="規格"><input id="n-cat" placeholder="品番・カタログ番号" aria-label="品番"></div>
+<div class="row" style="margin-top:8px"><input id="n-spec" placeholder="規格（サイズ違いは下の欄にまとめて）" aria-label="規格"><input id="n-cat" placeholder="品番・カタログ番号" aria-label="品番"></div>
+<label class="f" for="n-sizes" style="margin-top:8px">サイズ展開（任意）：1行に1サイズ。品番があれば「サイズ=品番」</label><textarea id="n-sizes" rows="3" placeholder="例：ショート 10×170=CMF-S10&#10;ショート 11×170=CMF-S11"></textarea>
 <div class="row" style="margin-top:8px"><select id="n-kind" aria-label="種類"></select><input id="n-note" placeholder="備考（任意）" aria-label="備考"></div>
 <div class="pics">
 <div class="pk"><img id="pv0" alt="" hidden><label class="f" for="n-p0">全体の写真</label><input id="n-p0" type="file" accept="image/*"></div>
@@ -165,6 +166,7 @@ const REGIONS=['共通器械（部位なし）','肩関節','肩関節鏡','脊�
 const MAKERS_DEFAULT=[['アースレックス','Arthrex'],['アキュームド','Acumed'],['オリンパステルモバイオマテリアル','Olympus Terumo Biomaterials'],['京セラ','Kyocera Medical'],['グローバスメディカル','Globus Medical（NuVasive）'],['コンメッド','CONMED'],['ジンマーバイオメット','Zimmer Biomet'],['ストライカー','Stryker'],['スミス・アンド・ネフュー','Smith+Nephew'],['帝人ナカシマメディカル','Teijin Nakashima Medical'],['デピュージャパン','DePuy Japan'],['デピューシンセス','DePuy Synthes'],['デピュー マイテック','DePuy Mitek'],['日本エム・ディ・エム','Japan MDM'],['日本メドトロニック','Medtronic'],['HOYA Technosurgical','HOYA Technosurgical'],['マイクロポート','MicroPort Orthopedics'],['ミズホ','Mizuho'],['メイラ','Meira'],['メダクタ','Medacta'],['メダルティス','Medartis']];
 const REG_PARENT={'肩関節鏡':'肩関節'};
 const regOpt=k=>`<option value="${k}">${REG_PARENT[k]?'　└ '+k:k}</option>`;
+const parseSizes=t=>String(t||'').split(/\n|、|,|，/).map(v=>v.trim()).filter(Boolean).map(v=>{const k=v.search(/[=＝]/);return k<0?{s:v.slice(0,60),c:''}:{s:v.slice(0,k).trim().slice(0,60),c:v.slice(k+1).trim().slice(0,60)}}).filter(z=>z.s);
 const KINDS=['アンカー','スクリュー','プレート','髄内釘','ワイヤー・ピン','ロッド・ケージ','人工関節','人工骨・骨補填材','縫合糸','カニューラ','ドリル・器械','スーチャーパッサー','鏡視下器械','シェーバー・RF','ディスポ','その他'];
 const IMPL_KINDS=['アンカー','スクリュー','プレート','髄内釘','ワイヤー・ピン','ロッド・ケージ','人工関節','人工骨・骨補填材','縫合糸'];
 const KEY='kizai-dealer-v1';
@@ -197,28 +199,28 @@ function resize(src,max){return new Promise((res,rej)=>{const im=new Image();im.
 function showPv(){[0,1].forEach(i=>{const p=$('pv'+i);p.hidden=!np[i];p.src=np[i]||''})}
 [0,1].forEach(i=>{$('n-p'+i).onchange=async e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);try{np[i]=await resize(u,480)}catch(err){toast('写真を読み込めませんでした')}URL.revokeObjectURL(u);showPv()}});
 
-function clearForm(){['n-name','n-spec','n-cat','n-note','n-price','n-fee'].forEach(k=>$(k).value='');$('n-kind').value='その他';$('n-p0').value='';$('n-p1').value='';np=['',''];showPv();edit=null;$('b-add').textContent='一覧に追加';$('b-cancel').hidden=true}
+function clearForm(){['n-name','n-spec','n-cat','n-note','n-price','n-fee','n-sizes'].forEach(k=>$(k).value='');$('n-kind').value='その他';$('n-p0').value='';$('n-p1').value='';np=['',''];showPv();edit=null;$('b-add').textContent='一覧に追加';$('b-cancel').hidden=true}
 const photosOf=x=>(x.photos||[]).filter(Boolean);
 function render(){
   $('cnt').textContent=st.items.length;
   $('list').innerHTML=st.items.length?st.items.map((x,i)=>{const p=photosOf(x);return `<div class="it"><div class="th">${p.length?p.map(u=>`<img src="${u}" alt="">`).join(''):'<div class="none">写真<br>なし</div>'}</div>
-<div><div class="nm">${esc(x.name)}</div><div class="mt">${esc([x.maker,x.spec].filter(Boolean).join(' ・ '))}</div><div class="mt">${esc([x.region,x.group,x.cat,x.kind].filter(Boolean).join(' ・ '))}</div>${x.price&&x.group==='インプラント'?`<div class="mt">単価 ¥${Number(x.price).toLocaleString('ja-JP')}</div>`:''}${x.own?`<div class="mt">${esc(x.own)}${x.own==='レンタル'&&x.fee?' ・ ¥'+Number(x.fee).toLocaleString('ja-JP'):''}</div>`:''}${x.note?`<div class="mt">備考：${esc(x.note)}</div>`:''}
+<div><div class="nm">${esc(x.name)}</div><div class="mt">${esc([x.maker,x.spec].filter(Boolean).join(' ・ '))}</div><div class="mt">${esc([x.region,x.group,x.cat,x.kind].filter(Boolean).join(' ・ '))}</div>${x.sizes&&x.sizes.length?`<div class="mt">サイズ${x.sizes.length}種類：${esc(x.sizes.map(z=>z.s).join('、'))}</div>`:''}${x.price&&x.group==='インプラント'?`<div class="mt">単価 ¥${Number(x.price).toLocaleString('ja-JP')}</div>`:''}${x.own?`<div class="mt">${esc(x.own)}${x.own==='レンタル'&&x.fee?' ・ ¥'+Number(x.fee).toLocaleString('ja-JP'):''}</div>`:''}${x.note?`<div class="mt">備考：${esc(x.note)}</div>`:''}
 <div class="acts"><button data-ed="${i}">編集</button><button class="danger" data-rm="${i}">削除</button></div></div></div>`}).join(''):'<p class="note">まだ品目がありません。上のフォームから登録してください。</p>';
 }
 $('b-add').onclick=()=>{
   const name=$('n-name').value.trim();if(!name){toast('品名を入力してください');return}
-  const x={maker:$('n-maker').value.trim(),name,spec:$('n-spec').value.trim(),cat:$('n-cat').value.trim(),kind:$('n-kind').value,region:$('n-reg').value,group:$('n-grp').value,own:$('n-grp').value==='器械'?$('n-own').value:'',fee:$('n-grp').value==='器械'&&$('n-own').value==='レンタル'?Math.max(0,Math.round(Number($('n-fee').value)||0)):0,price:$('n-grp').value==='インプラント'?Math.max(0,Math.round(Number($('n-price').value)||0)):0,note:$('n-note').value.trim(),photos:np.slice()};
+  const x={maker:$('n-maker').value.trim(),name,spec:$('n-spec').value.trim(),cat:$('n-cat').value.trim(),kind:$('n-kind').value,sizes:parseSizes($('n-sizes').value),region:$('n-reg').value,group:$('n-grp').value,own:$('n-grp').value==='器械'?$('n-own').value:'',fee:$('n-grp').value==='器械'&&$('n-own').value==='レンタル'?Math.max(0,Math.round(Number($('n-fee').value)||0)):0,price:$('n-grp').value==='インプラント'?Math.max(0,Math.round(Number($('n-price').value)||0)):0,note:$('n-note').value.trim(),photos:np.slice()};
   if(edit!==null){st.items[edit]=x;toast('更新しました')}else{st.items.push(x);toast('一覧に追加しました')}
   save();clearForm();render();
 };
 $('b-cancel').onclick=clearForm;
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.ed){const i=+b.dataset.ed,x=st.items[i];edit=i;$('n-maker').value=x.maker;setMk(x.maker);$('n-name').value=x.name;$('n-spec').value=x.spec;$('n-cat').value=x.cat;$('n-kind').value=KINDS.includes(x.kind)?x.kind:'その他';$('n-reg').value=REGIONS.includes(x.region)?x.region:'その他';$('n-grp').value=x.group==='インプラント'?'インプラント':'器械';$('n-own').value=x.own||'';$('n-fee').value=x.fee||'';$('n-price').value=x.price||'';syncOwn();$('n-note').value=x.note||'';np=[(x.photos||[])[0]||'',(x.photos||[])[1]||''];showPv();$('b-add').textContent='この内容で更新';$('b-cancel').hidden=false;$('n-name').scrollIntoView({block:'center'});return}
+  if(b.dataset.ed){const i=+b.dataset.ed,x=st.items[i];edit=i;$('n-maker').value=x.maker;setMk(x.maker);$('n-name').value=x.name;$('n-spec').value=x.spec;$('n-cat').value=x.cat;$('n-kind').value=KINDS.includes(x.kind)?x.kind:'その他';$('n-reg').value=REGIONS.includes(x.region)?x.region:'その他';$('n-grp').value=x.group==='インプラント'?'インプラント':'器械';$('n-own').value=x.own||'';$('n-fee').value=x.fee||'';$('n-price').value=x.price||'';$('n-sizes').value=(x.sizes||[]).map(z=>z.c?z.s+'='+z.c:z.s).join('\n');syncOwn();$('n-note').value=x.note||'';np=[(x.photos||[])[0]||'',(x.photos||[])[1]||''];showPv();$('b-add').textContent='この内容で更新';$('b-cancel').hidden=false;$('n-name').scrollIntoView({block:'center'});return}
   if(b.dataset.rm){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='もう一度押すと削除';return}st.items.splice(+b.dataset.rm,1);if(edit!==null)clearForm();save();render();toast('削除しました')}
 };
 
 /* 書き出し */
-function payload(withPics){return {format:'kizai-log-items',version:1,from:{company:st.co.trim(),person:st.pe.trim()},created:new Date().toISOString(),items:st.items.map(x=>({maker:x.maker,name:x.name,spec:x.spec,cat:x.cat,kind:x.kind,region:x.region||'',group:x.group||'',own:x.own||'',fee:x.fee||0,price:x.price||0,note:x.note||'',photos:withPics?photosOf(x):[]}))}}
+function payload(withPics){return {format:'kizai-log-items',version:1,from:{company:st.co.trim(),person:st.pe.trim()},created:new Date().toISOString(),items:st.items.map(x=>({maker:x.maker,name:x.name,spec:x.spec,cat:x.cat,kind:x.kind,region:x.region||'',group:x.group||'',own:x.own||'',fee:x.fee||0,price:x.price||0,sizes:x.sizes||[],note:x.note||'',photos:withPics?photosOf(x):[]}))}}
 const dlP=(window.claude&&claude.use)?claude.use('downloads').catch(()=>null):Promise.resolve(null);
 function ready(){if(!st.items.length){toast('品目を登録してください');return false}if(!st.co.trim()){toast('会社名を入力してください');$('co').focus();return false}return true}
 function fallback(t){$('out').value=t;$('fb').hidden=false;$('fb').scrollIntoView({block:'center'})}
