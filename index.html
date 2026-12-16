@@ -160,8 +160,10 @@ summary{cursor:pointer;font-weight:700;color:var(--grn);min-height:36px;display:
 
 <script>
 {
-const REGIONS=['肩関節鏡','脊椎（頚椎）','脊椎（胸椎・腰椎）','鎖骨','肘関節','手関節','指関節','大腿骨','膝関節','脛骨・腓骨','足関節','足部','足趾','その他'];
+const REGIONS=['共通器械（部位なし）','肩関節','肩関節鏡','脊椎（頚椎）','脊椎（胸椎・腰椎）','鎖骨','肘関節','手関節','指関節','大腿骨','膝関節','脛骨・腓骨','足関節','足部','足趾','その他'];
 const MAKERS_DEFAULT=[['アースレックス','Arthrex'],['アキュームド','Acumed'],['オリンパステルモバイオマテリアル','Olympus Terumo Biomaterials'],['京セラ','Kyocera Medical'],['グローバスメディカル','Globus Medical（NuVasive）'],['コンメッド','CONMED'],['ジンマーバイオメット','Zimmer Biomet'],['ストライカー','Stryker'],['スミス・アンド・ネフュー','Smith+Nephew'],['帝人ナカシマメディカル','Teijin Nakashima Medical'],['デピュージャパン','DePuy Japan'],['デピューシンセス','DePuy Synthes'],['デピュー マイテック','DePuy Mitek'],['日本エム・ディ・エム','Japan MDM'],['日本メドトロニック','Medtronic'],['HOYA Technosurgical','HOYA Technosurgical'],['マイクロポート','MicroPort Orthopedics'],['ミズホ','Mizuho'],['メイラ','Meira'],['メダクタ','Medacta'],['メダルティス','Medartis']];
+const REG_PARENT={'肩関節鏡':'肩関節'};
+const regOpt=k=>`<option value="${k}">${REG_PARENT[k]?'　└ '+k:k}</option>`;
 const KINDS=['アンカー','スクリュー','プレート','髄内釘','ワイヤー・ピン','ロッド・ケージ','人工関節','人工骨・骨補填材','縫合糸','カニューラ','ドリル・器械','スーチャーパッサー','鏡視下器械','シェーバー・RF','ディスポ','その他'];
 const IMPL_KINDS=['アンカー','スクリュー','プレート','髄内釘','ワイヤー・ピン','ロッド・ケージ','人工関節','人工骨・骨補填材','縫合糸'];
 const KEY='kizai-dealer-v1';
@@ -175,7 +177,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){toast(
 let edit=null,np=['',''],cands=[],ctl=null;
 
 $('n-kind').innerHTML=KINDS.map(k=>`<option>${k}</option>`).join('');
-$('n-reg').innerHTML=REGIONS.map(k=>`<option>${k}</option>`).join('');
+$('n-reg').innerHTML=REGIONS.map(regOpt).join('');
 function setMk(v){const s=$('n-mk');if(!v){s.value='';$('n-maker').hidden=true;return}if([...s.options].some(o=>o.value===v)){s.value=v;$('n-maker').hidden=true}else{s.value='__other';$('n-maker').hidden=false}}
 $('n-mk').innerHTML='<option value="">メーカーを選ぶ</option>'+MAKERS_DEFAULT.map(([j,e])=>`<option value="${esc(j)}">${esc(e&&e!==j?j+'（'+e+'）':j)}</option>`).join('')+'<option value="__other">その他（手で入力）</option>';
 $('n-mk').addEventListener('change',e=>{const v=e.target.value;if(v==='__other'){$('n-maker').hidden=false;if(MAKERS_DEFAULT.some(m=>m[0]===$('n-maker').value))$('n-maker').value='';$('n-maker').focus()}else{$('n-maker').hidden=true;$('n-maker').value=v}});
@@ -183,7 +185,7 @@ function syncOwn(){const k=$('n-grp').value==='器械';$('own-row').hidden=!k;$(
 $('n-kind').addEventListener('change',e=>{$('n-grp').value=IMPL_KINDS.includes(e.target.value)?'インプラント':'器械';syncOwn()});
 $('n-grp').addEventListener('change',syncOwn);$('n-own').addEventListener('change',syncOwn);
 $('n-grp').value='器械';syncOwn();
-$('cat-reg').innerHTML='<option value="">部位（大項目）を選ぶ・任意</option>'+REGIONS.map(k=>`<option>${k}</option>`).join('');
+$('cat-reg').innerHTML='<option value="">部位（大項目）を選ぶ・任意</option>'+REGIONS.map(regOpt).join('');
 $('co').value=st.co;$('pe').value=st.pe;
 $('co').oninput=e=>{st.co=e.target.value;save();syncWho()};$('pe').oninput=e=>{st.pe=e.target.value;save();syncWho()};
 function syncWho(){const v=st.co.trim()+'|'+st.pe.trim();const w=$('who');const hit=[...w.options].some(o=>o.value===v);w.value=hit?v:(st.co.trim()||st.pe.trim()?'other':'')}
