@@ -162,7 +162,7 @@ summary{cursor:pointer;font-weight:700;color:var(--grn);min-height:36px;display:
 
 <script>
 {
-const REGIONS=['共通器械（部位なし）','肩関節','肩関節鏡','脊椎（頚椎）','脊椎（胸椎・腰椎）','鎖骨','肘関節','手関節','指関節','大腿骨','膝関節','脛骨・腓骨','足関節','足部','足趾','その他'];
+const REGIONS=['共通器械（部位なし）','肩関節','肩関節鏡','脊椎（頚椎）','脊椎（胸椎・腰椎）','鎖骨','上腕骨','肘関節','手関節','指関節','大腿骨','膝関節','脛骨・腓骨','足関節','足部','足趾','その他'];
 const MAKERS_DEFAULT=[['アースレックス','Arthrex'],['アキュームド','Acumed'],['オリンパステルモバイオマテリアル','Olympus Terumo Biomaterials'],['京セラ','Kyocera Medical'],['グローバスメディカル','Globus Medical（NuVasive）'],['コンメッド','CONMED'],['ジンマーバイオメット','Zimmer Biomet'],['ストライカー','Stryker'],['スミス・アンド・ネフュー','Smith+Nephew'],['帝人ナカシマメディカル','Teijin Nakashima Medical'],['デピュージャパン','DePuy Japan'],['デピューシンセス','DePuy Synthes'],['デピュー マイテック','DePuy Mitek'],['日本エム・ディ・エム','Japan MDM'],['日本メドトロニック','Medtronic'],['HOYA Technosurgical','HOYA Technosurgical'],['マイクロポート','MicroPort Orthopedics'],['ミズホ','Mizuho'],['メイラ','Meira'],['メダクタ','Medacta'],['メダルティス','Medartis']];
 const REG_PARENT={'肩関節鏡':'肩関節'};
 const regOpt=k=>`<option value="${k}">${REG_PARENT[k]?'　└ '+k:k}</option>`;
