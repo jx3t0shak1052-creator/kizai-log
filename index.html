@@ -49,6 +49,18 @@ label.f{display:block;font-size:13px;color:var(--sub);margin:0 0 4px}
 .big{font-size:22px;font-weight:700;color:var(--acc)}
 .warn{background:#fff4ec;border:1px solid #f6c7a6;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:14px}
 summary{cursor:pointer;font-weight:700;color:var(--grn);min-height:36px;display:flex;align-items:center}
+.way{border:2px solid var(--line);border-left:8px solid var(--wc,var(--grn));border-radius:14px;background:#fff;margin-top:10px;overflow:hidden}
+#w1{--wc:#0e5a54}#ai{--wc:#f26b1d}#w3{--wc:#2e6f8e}
+.way>summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:14px 14px;min-height:68px;align-items:center;background:#fff}
+.way>summary::-webkit-details-marker{display:none}
+.way>summary::after{content:"開く ＋";grid-row:1/3;grid-column:2;font-size:13px;font-weight:700;color:#fff;background:var(--wc);border-radius:999px;padding:6px 12px;white-space:nowrap}
+.way[open]>summary::after{content:"閉じる －"}
+.wt{font-size:19px;font-weight:700;color:var(--wc);line-height:1.3}
+.ws{font-size:13px;color:var(--sub);font-weight:400;line-height:1.4}
+.way[open]{border-color:var(--wc)}
+.way[open]>summary{background:color-mix(in srgb,var(--wc) 10%,#fff)}
+.wb{padding:4px 14px 14px}
+.sub{font-size:16px;color:var(--grn);margin:12px 0 4px}
 #out{font-size:12px;font-family:ui-monospace,monospace}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 #toast.show{opacity:1}
@@ -72,6 +84,8 @@ summary{cursor:pointer;font-weight:700;color:var(--grn);min-height:36px;display:
 
 <div class="card">
 <h2>2. 品目を登録する</h2>
+<p class="note" style="margin:0 0 4px">登録のしかたを3つから選べます。押すと開きます。</p>
+<details class="way" id="w1" open><summary><span class="wt">1つずつ入力する</span><span class="ws">品名・品番・写真を手で入れる</span></summary><div class="wb">
 <div class="row"><input id="n-maker" placeholder="メーカー" aria-label="メーカー"><input id="n-name" placeholder="品名（必須）" aria-label="品名"></div>
 <div class="row" style="margin-top:8px"><input id="n-spec" placeholder="規格（例：4.75mm、45° UP）" aria-label="規格"><input id="n-cat" placeholder="品番・カタログ番号" aria-label="品番"></div>
 <div class="row" style="margin-top:8px"><select id="n-kind" aria-label="種類"></select><input id="n-note" placeholder="備考（任意）" aria-label="備考"></div>
@@ -83,11 +97,12 @@ summary{cursor:pointer;font-weight:700;color:var(--grn);min-height:36px;display:
 <button id="b-add" class="pri" style="width:100%;margin-top:10px">一覧に追加</button>
 <button id="b-cancel" style="width:100%;margin-top:6px" hidden>編集をやめる</button>
 
-<details id="ai" style="margin-top:14px"><summary>カタログからまとめて登録（AIアプリを使う）</summary>
+</div></details>
+<details class="way" id="ai"><summary><span class="wt">カタログからまとめて登録</span><span class="ws">AIアプリ（ChatGPT・Geminiなど）で読み取って一覧に入れる</span></summary><div class="wb">
 <p class="note">お使いのAIアプリ（ChatGPT、Geminiなど）にカタログを読ませて、品番ごとの一覧をまとめて取り込めます。</p>
 <input hidden id="imp-file" type="file" accept="application/pdf,image/*" multiple style="font-size:14px;margin-top:8px">
 <div class="row" style="margin-top:8px" hidden><button id="b-imp" class="pri">Claudeで読み取る</button><button id="b-imp-stop" hidden>中止</button></div>
-<details id="ext" open style="margin-top:10px"><summary>AIアプリで読み取る</summary>
+<div id="ext"><h3 class="sub">AIアプリで読み取る手順</h3>
 <ol class="note" style="padding-left:1.3em">
 <li>「指示文をコピー」を押す</li>
 <li>お使いのAIアプリにカタログと指示文を渡す</li>
@@ -95,11 +110,18 @@ summary{cursor:pointer;font-weight:700;color:var(--grn);min-height:36px;display:
 <button id="b-ext-copy" style="width:100%">指示文をコピー</button>
 <textarea id="ext-in" rows="4" placeholder="AIの返事をここに貼り付け" style="margin-top:8px"></textarea>
 <button id="b-ext" class="pri" style="width:100%;margin-top:6px">取り込む</button>
-<p class="note">この方法では写真は付きません。一覧に入れたあと「編集」から写真を付けられます。</p></details>
+<p class="note">この方法では写真は付きません。一覧に入れたあと「編集」から写真を付けられます。</p></div>
 <p id="imp-st" class="note" role="status"></p>
 <div id="cands"></div>
 <button id="b-cand" class="pri" style="width:100%;margin-top:8px" hidden>チェックした候補を一覧に追加</button>
-</details>
+</div></details>
+<details class="way" id="w3"><summary><span class="wt">カタログをファイルのまま送る</span><span class="ws">PDFや写真をそのままLINEで先生に送る。品目の読み取りは先生側で行います</span></summary><div class="wb">
+<p class="note" style="margin-top:0">上の「1. 会社名・担当者」を入れてから、カタログのPDFか、ページを撮った写真を選んでください（複数可）。</p>
+<input id="cat-file" type="file" accept="application/pdf,image/*" multiple style="font-size:14px;margin-top:6px">
+<input id="cat-note" placeholder="メモ（対象の製品やページなど・任意）" aria-label="メモ" style="margin-top:8px">
+<button id="b-cat" class="pri" style="width:100%;margin-top:8px">カタログをLINEで送る</button>
+<p class="note">共有メニューが開いたらLINEを選んでください。開かないときは、LINEのトークからファイルを直接送ってください。</p>
+</div></details>
 </div>
 
 <div class="card">
@@ -297,6 +319,18 @@ $('b-ext').onclick=()=>{let n=0;parseExt($('ext-in').value).forEach(r=>{if(pushC
   impSt(n?`${n}件の候補を取り込みました。確かめて、追加するものにチェックを入れてください。`:'読み取れる品目がありませんでした。AIの返事をまるごと貼り付けてください。');if(n)$('ext-in').value=''};
 
 clearForm();render();
+
+document.querySelectorAll('.way').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('.way').forEach(o=>{if(o!==d)o.open=false})}));
+$('b-cat').onclick=async e=>{
+  const fs=[...$('cat-file').files];if(!fs.length){toast('カタログのファイルを選んでください');return}
+  if(!st.co.trim()){toast('会社名を入力してください');$('co').focus();return}
+  const text=`【手術器材ログ カタログ送付】${st.co.trim()} ${st.pe.trim()}`.trim()+($('cat-note').value.trim()?`\n${$('cat-note').value.trim()}`:'');
+  const b=e.currentTarget;b.disabled=true;
+  try{
+    if(navigator.canShare&&navigator.share&&navigator.canShare({files:fs})){try{await navigator.share({files:fs,text,title:'カタログ'});toast('送りました');return}catch(err){if(err&&err.name==='AbortError'){toast('送るのをやめました');return}}}
+    toast('この端末ではここから送れません。LINEのトークからファイルを直接送ってください');
+  }finally{b.disabled=false}
+};
 }
 </script>
 </body>
