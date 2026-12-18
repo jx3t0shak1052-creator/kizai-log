@@ -66,6 +66,13 @@ summary{cursor:pointer;font-weight:700;color:var(--grn);min-height:36px;display:
 #toast.show{opacity:1}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .mailb{background:#2563EB;color:#fff;border-color:#2563EB;font-weight:700}
+.bigl{display:flex;align-items:center;gap:12px;margin-top:14px;padding:16px;border-radius:14px;background:var(--acc);color:#fff;text-decoration:none;box-shadow:0 3px 10px rgba(242,107,29,.35)}
+.bigl:active{transform:scale(.98)}
+.bigl .bi{font-size:28px}
+.bigl .bt{flex:1;display:flex;flex-direction:column;gap:3px}
+.bigl b{font-size:17px;line-height:1.35}
+.bigl small{font-size:12.5px;opacity:.95;line-height:1.4}
+.bigl .ba{font-size:30px;font-weight:700}
 </style>
 </head>
 <body>
@@ -74,7 +81,7 @@ summary{cursor:pointer;font-weight:700;color:var(--grn);min-height:36px;display:
 <p class="lead">業者さん用のページです。器具・インプラントの品目を写真つきで登録して、LINEで先生に送ってください（メールでも送れます）。アカウント登録は不要です。</p>
 </div></header>
 <main class="wrap">
-<div class="card" style="margin-top:14px"><a href="kizai-ichiran.html" style="color:var(--grn);font-weight:700">登録済みの品目一覧・先生の仕様を見る →</a></div>
+<a class="bigl" href="kizai-ichiran.html"><span class="bi" aria-hidden="true">📋</span><span class="bt"><b>登録済みの品目一覧・先生の仕様を見る</b><small>登録前に、すでにある品目や先生ごとの使用器材を確認できます</small></span><span class="ba" aria-hidden="true">›</span></a>
 <div class="warn">このページに入力した内容は、この端末のブラウザの中にだけ残り、どこにも送信されません（LINEやメールで送ったときだけ先生に届きます）。患者さんの情報は入力しないでください。</div>
 
 <div class="card">
